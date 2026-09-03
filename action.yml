@@ -114,7 +114,9 @@ inputs:
     default: 'cloud-platform'
   subnet:
     description: >-
-      Name of the subnetwork the VM's network interface should be attached to.
+      Subnetwork name or comma-separated list of subnetwork names (one per zone) the VM's network interface should be attached to.
+      If a single value is provided it is used for all zones.
+      If omitted, GCP automatically selects the subnetwork from the network.
     required: false
     default: 'null'
   tags:
@@ -129,7 +131,8 @@ inputs:
     default: '30'
   zone:
     description: >-
-      Compute Engine zone to create the VM in (e.g. 'europe-west1-b').
+      Compute Engine zone or comma-separated list of zones to create the VM in (e.g. 'europe-west1-b, us-central1-a').
+      The action loops through the list of zones and uses the first zone where the VM creation succeeds.
     required: false
     default: 'europe-west1-b'
 
@@ -139,10 +142,10 @@ outputs:
       This label uniquely identifies a GitHub Actions runner,
       used both to specify which runner a job should execute on via the `runs-on` property and to delete the runner when it's no longer needed.
     value: ${{ steps.gce-github-runner.outputs.label }}
-  vm_name:
+  zone:
     description: >-
-      This is the Compute Engine VM name of the runner, used to delete the VM when the runner is no longer required.
-    value: ${{ steps.gce-github-runner.outputs.vm_name }}
+      The Google Compute Engine zone where the VM was successfully created.
+    value: ${{ steps.gce-github-runner.outputs.zone }}
 
 runs:
   using: "composite"
